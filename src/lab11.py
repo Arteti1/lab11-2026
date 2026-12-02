@@ -1,62 +1,51 @@
 import pandas as pd
 
 # Завдання для всіх варіантів
-# 1. Завантажити дані з файлу data/sales_data.csv у DataFrame.
-# 2. Вивести перші 5 рядків DataFrame, отримати загальну інформацію про нього та статистичні характеристики числових стовпців.
-
-# Ваш код починається тут
-
-# 1. Завантаження даних
+# 1. Завантаження даних з файлу data/sales_data.csv у DataFrame
 df = pd.read_csv('data/sales_data.csv', parse_dates=['date'])
 
 # 2. Первинний аналіз даних
 print("Перші 5 рядків:")
 print(df.head())
+print("\nОстанні 5 рядків:")
+print(df.tail())
 print("\nЗагальна інформація:")
 df.info()
 print("\nСтатистичні характеристики:")
 print(df.describe())
 
+# Варіант 11
+# 1. Вибрати рядки, де кількість quantity більша за 3
+filtered_df = df[df['quantity'] > 3]
+print("\nВідфільтровані дані (quantity > 3):")
+print(filtered_df)
 
-# Подальший код для вашого варіанту
+# 2. Відсортувати дані за датою date у порядку зростання
+sorted_df = df.sort_values(by='date', ascending=True)
+print("\nВідсортовані дані за датою (зростання):")
+print(sorted_df)
 
-# Приклад виконання завдання (з лекції)
-# Розкоментуйте та адаптуйте для свого варіанту
+# 3. Згрупувати дані за store_id та обчислити середню кількість quantity товарів у замовленні
+grouped_df = df.groupby('store_id')['quantity'].mean().reset_index()
+print("\nСередня кількість товарів (quantity) для кожного магазину:")
+print(grouped_df)
 
-# # 3. Фільтрація даних
-# filtered_df = df[(df['store_id'] == 1) & (df['quantity'] > 2)]
-# print("\nВідфільтровані дані:")
-# print(filtered_df)
-#
-# # 4. Сортування даних
-# sorted_df = df.sort_values(by=['date', 'order_id'], ascending=[True, False])
-# print("\nВідсортовані дані:")
-# print(sorted_df)
-#
-# # 5. Групування та агрегування даних
-# grouped_df = df.groupby(['store_id', 'product_id'])['quantity'].sum().reset_index()
-# print("\nЗгруповані дані:")
-# print(grouped_df)
-#
-# # 6. Додавання стовпця
-# # Спочатку обробимо пропущені значення в 'price', щоб уникнути помилок
-# df['price'] = df.groupby('store_id')['price'].transform(lambda x: x.fillna(x.mean()))
-# df['total_amount'] = df['quantity'] * df['price']
-# print("\nДані з новим стовпцем total_amount:")
-# print(df)
-#
-# # 7. Видалення стовпців
-# df_after_drop = df.drop(columns=['order_id', 'product_id'])
-# print("\nДані після видалення стовпців:")
-# print(df_after_drop)
-#
-# # 8. Обробка пропущених значень (вже частково зроблено)
-# # df['price'] = df.groupby('store_id')['price'].transform(lambda x: x.fillna(x.mean()))
-# print("\nДані після заповнення пропущених значень в 'price':")
-# print(df)
-#
-# # 9. Створення зведеної таблиці
-# df['month'] = df['date'].dt.month
-# pivot_table = df.pivot_table(values='total_amount', index='store_id', columns='month', aggfunc='sum')
-# print("\nЗведена таблиця:")
-# print(pivot_table)
+# 4. Додати стовпець quarter, який містить номер кварталу на основі дати date
+df['quarter'] = df['date'].dt.quarter
+print("\nДані з новим стовпцем quarter:")
+print(df)
+
+# 5. Видалити стовпці order_id та product_id
+df_after_drop = df.drop(columns=['order_id', 'product_id'])
+print("\nДані після видалення стовпців order_id та product_id:")
+print(df_after_drop)
+
+# 6. Замінити пропущені значення в price на середнє значення
+df['price'] = df['price'].fillna(df['price'].mean())
+print("\nДані після заповнення пропущених значень в price середнім значенням:")
+print(df)
+
+# 7. Створити зведену таблицю: рядки - store_id, стовпці - quarter, комірки - сума price
+pivot_table = df.pivot_table(values='price', index='store_id', columns='quarter', aggfunc='sum')
+print("\nЗведена таблиця (сума price за магазинами та кварталами):")
+print(pivot_table)
