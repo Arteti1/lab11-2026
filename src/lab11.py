@@ -1,8 +1,10 @@
+from pathlib import Path
 import pandas as pd
 
 # Завдання для всіх варіантів
 # 1. Завантаження даних з файлу data/sales_data.csv у DataFrame
-df = pd.read_csv('data/sales_data.csv', parse_dates=['date'])
+ROOT_DIR = Path(__file__).resolve().parent.parent
+df = pd.read_csv(ROOT_DIR / 'data' / 'sales_data.csv', parse_dates=['date'])
 
 # 2. Первинний аналіз даних
 print("Перші 5 рядків:")
